@@ -1,0 +1,52 @@
+'use client';
+
+import type { SlideData } from '@/app/lib/types/slide';
+
+const W = 360;
+const H = 450;
+const NBSP = ' ';
+
+type SlideProps = {
+  slide: SlideData;
+  index: number;
+  zoom?: number;
+};
+
+export function Slide({ slide: s, index: i, zoom = 1 }: SlideProps) {
+  return (
+    <div style={{ width: W * zoom, height: H * zoom }} className="relative overflow-hidden rounded-[22px]">
+      <div
+        style={{
+          width: W,
+          height: H,
+          transform: `scale(${zoom})`,
+          transformOrigin: 'top left',
+          background: s.bg,
+          color: s.fg,
+        }}
+        className="absolute left-0 top-0 flex flex-col justify-between p-8"
+      >
+        <div className="text-[10px] font-bold uppercase tracking-[0.25em]" style={{ color: s.ac }}>
+          {s.tag || NBSP}
+        </div>
+        <div>
+          <div className={`font-black leading-[0.95] tracking-tight ${s.big ? 'text-[88px]' : 'text-[36px]'}`}>
+            {s.title || NBSP}
+          </div>
+          <p className="mt-3 text-[13px] leading-snug opacity-80">{s.body || NBSP}</p>
+          {s.cta !== undefined && (
+            <span
+              className="mt-4 inline-block rounded-full px-3 py-1 text-[11px] font-bold"
+              style={{ background: s.ac, color: '#0b0b0f' }}
+            >
+              {s.cta || NBSP}
+            </span>
+          )}
+        </div>
+        <span className="absolute right-5 top-5 text-[11px] font-semibold opacity-50">
+          {String(i + 1).padStart(2, '0')}
+        </span>
+      </div>
+    </div>
+  );
+}
