@@ -125,12 +125,12 @@ export function ContentTool({ slide, onUpdate }: ContentToolProps) {
               <div className="flex flex-1 flex-col justify-center gap-1.5">
                 <button
                   disabled
-                  className="flex items-center justify-center gap-1.5 rounded-lg bg-neutral-100 py-1.5 text-xs font-medium text-neutral-400"
+                  className="flex items-center justify-center gap-1.5 rounded-lg bg-neutral-100 py-1.5 text-xs font-medium text-neutral-400 cursor-not-allowed opacity-60"
                 >
-                  <Icon name="up" className="h-3.5 w-3.5" />
+                  <Icon name="up" className="h-3.5 w-3.5 opacity-50" />
                   No images in slide
                 </button>
-                <button className="rounded-lg py-1 text-xs text-neutral-500 hover:text-neutral-900">
+                <button disabled className="rounded-lg py-1 text-xs text-neutral-400 cursor-not-allowed opacity-50">
                   Browse stock
                 </button>
               </div>
