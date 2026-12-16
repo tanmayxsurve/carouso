@@ -20,6 +20,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { DEMO_TEMPLATE } from '@/app/lib/templates/demo';
 import { MIDNIGHT_SUNSET_TEMPLATE } from '@/app/lib/templates/midnight-sunset';
 import { EDITORIAL_PHOTO_TEMPLATE } from '@/app/lib/templates/editorial-photo';
+import { AFTERHOURS_BOLD_TEMPLATE } from '@/app/lib/templates/afterhours-bold';
 import { TemplateAdapter } from '@/app/lib/templates/adapter';
 import type { UniversalTemplate } from '@/app/lib/templates/universal';
 import type { PlatformId } from '@/app/lib/types/platforms';
@@ -29,6 +30,7 @@ const TEMPLATES_STORE: Record<string, UniversalTemplate> = {
   [DEMO_TEMPLATE.id]: DEMO_TEMPLATE,
   [MIDNIGHT_SUNSET_TEMPLATE.id]: MIDNIGHT_SUNSET_TEMPLATE,
   [EDITORIAL_PHOTO_TEMPLATE.id]: EDITORIAL_PHOTO_TEMPLATE,
+  [AFTERHOURS_BOLD_TEMPLATE.id]: AFTERHOURS_BOLD_TEMPLATE,
 };
 
 export async function POST(
