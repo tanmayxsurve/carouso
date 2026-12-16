@@ -1,10 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Inter } from 'next/font/google';
 import { useEditor } from '@/hooks/useEditor';
 import { BLANK_SLIDES } from '@/app/lib/templates/blank';
-import { SAMPLE_TEMPLATES } from '@/app/lib/templates/samples';
 import { Canvas } from '@/components/editor/Canvas';
 import { TopBar } from '@/components/editor/TopBar';
 import { Inspector } from '@/components/editor/Inspector';
@@ -12,7 +11,8 @@ import { BottomDock } from '@/components/editor/BottomDock';
 import { Zoom } from '@/components/editor/Zoom';
 import TemplateLibrary, { type Template } from '@/components/TemplateLibrary';
 import { PLATFORMS, type PlatformId } from '@/app/lib/types/platforms';
-import type { SlideData } from '@/app/lib/types/slide';
+import { loadTemplates, convertTemplate } from '@/app/lib/templates/loader';
+import type { TemplateMetadata } from '@/app/lib/templates/universal';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -21,42 +21,64 @@ export default function EditorPage() {
   const { state, dispatch, currentSlide, patchSlide } = editor;
   const [templateLibraryOpen, setTemplateLibraryOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [templatesLoading, setTemplatesLoading] = useState(false);
 
   const currentPlatform = PLATFORMS[state.platformId];
   const aspectRatio = currentPlatform.height / currentPlatform.width;
 
-  const handleUseTemplate = (template: Template) => {
-    // Convert template preview to actual slides
-    // For now, create slides based on the template's slide count
-    const templateSlides: SlideData[] = Array.from({ length: template.slideCount }, (_, i) => {
-      const preview = template.preview;
-      if (!preview) {
-        return {
-          label: template.name,
-          tag: '',
-          title: '',
-          body: '',
-          bg: '#ffffff',
-          fg: '#000000',
-          ac: '#000000',
-        };
+  // Load templates from API when component mounts
+  useEffect(() => {
+    async function fetchTemplates() {
+      setTemplatesLoading(true);
+      try {
+        const metadata = await loadTemplates();
+
+        // Convert metadata to Template format for TemplateLibrary component
+        const convertedTemplates: Template[] = await Promise.all(
+          metadata.map(async (meta: TemplateMetadata) => {
+            // Generate preview by converting the template
+            const result = await convertTemplate(meta.id, state.platformId);
+
+            return {
+              id: meta.id,
+              name: meta.name,
+              platforms: meta.platforms,
+              styles: meta.tags || [],
+              slideCount: meta.slideCount,
+              featured: meta.featured || false,
+              description: meta.description,
+              thumbnailUrl: meta.thumbnailUrl,
+              preview: result?.template.preview,
+            };
+          })
+        );
+
+        setTemplates(convertedTemplates);
+      } catch (error) {
+        console.error('Failed to load templates:', error);
+      } finally {
+        setTemplatesLoading(false);
       }
+    }
 
-      return {
-        label: template.name,
-        tag: preview.tag || '',
-        title: preview.title || '',
-        body: preview.body || '',
-        cta: preview.cta,
-        bg: preview.bg,
-        fg: preview.fg,
-        ac: preview.ac,
-        big: i === 0 ? 1 : undefined,
-      };
-    });
+    fetchTemplates();
+  }, [state.platformId]);
 
-    dispatch({ type: 'LOAD_TEMPLATE', slides: templateSlides });
-    setTemplateLibraryOpen(false);
+  const handleUseTemplate = async (template: Template) => {
+    try {
+      // Load template from API and convert to SlideData
+      const result = await convertTemplate(template.id, state.platformId);
+
+      if (result && result.slides) {
+        dispatch({ type: 'LOAD_TEMPLATE', slides: result.slides });
+        setTemplateLibraryOpen(false);
+      } else {
+        console.error('Failed to convert template');
+      }
+    } catch (error) {
+      console.error('Error loading template:', error);
+    }
   };
 
   const handlePlatformChange = (platformId: PlatformId) => {
@@ -127,8 +149,9 @@ export default function EditorPage() {
       <TemplateLibrary
         open={templateLibraryOpen}
         onClose={() => setTemplateLibraryOpen(false)}
-        templates={SAMPLE_TEMPLATES}
+        templates={templates}
         onUse={handleUseTemplate}
+        loading={templatesLoading}
       />
     </div>
   );
