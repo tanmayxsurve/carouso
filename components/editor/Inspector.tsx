@@ -24,7 +24,7 @@ type InspectorProps = {
   totalSlides: number;
   activeTool: ToolKey;
   onToolChange: (tool: ToolKey) => void;
-  onSlideUpdate: (key: keyof SlideData, value: string) => void;
+  onSlideUpdate: (key: keyof SlideData, value: any) => void;
 };
 
 export function Inspector({
