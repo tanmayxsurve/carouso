@@ -5,19 +5,21 @@ import { Icon } from '@/components/ui/Icon';
 import { GLASS_STYLE } from '@/components/ui/constants';
 import type { SlideData } from '@/app/lib/types/slide';
 
-const W = 360;
-const H = 450;
+const BASE_WIDTH = 360;
 const GAP = 40;
-const NBSP = ' ';
+const NBSP = ' ';
 
 type CanvasProps = {
   slides: SlideData[];
   selectedIndex: number;
   zoom: number;
   onSelectSlide: (index: number) => void;
+  aspectRatio: number; // height / width
 };
 
-export function Canvas({ slides, selectedIndex: sel, zoom, onSelectSlide }: CanvasProps) {
+export function Canvas({ slides, selectedIndex: sel, zoom, onSelectSlide, aspectRatio }: CanvasProps) {
+  const W = BASE_WIDTH;
+  const H = BASE_WIDTH * aspectRatio;
   const step = W * zoom + GAP;
   const x = -(sel * step + (W * zoom) / 2);
 
@@ -39,14 +41,14 @@ export function Canvas({ slides, selectedIndex: sel, zoom, onSelectSlide }: Canv
                   : 'scale-[0.86] opacity-55 hover:opacity-80'
               }`}
             >
-              <Slide slide={sl} index={i} zoom={zoom} />
+              <Slide slide={sl} index={i} zoom={zoom} aspectRatio={aspectRatio} />
             </button>
           ))}
         </div>
 
         <div
-          className={`absolute left-1/2 top-[calc(50%+250px)] -translate-x-1/2`}
-          style={{ marginTop: (zoom - 1) * 225 }}
+          className={`absolute left-1/2 top-[calc(50%+${H / 2 + 50}px)] -translate-x-1/2`}
+          style={{ marginTop: (zoom - 1) * (H / 2) }}
         >
           <span className={`${GLASS_STYLE} rounded-full px-3 py-1 text-xs text-neutral-600`}>
             {String(sel + 1).padStart(2, '0')} · {slides[sel]?.label || NBSP}

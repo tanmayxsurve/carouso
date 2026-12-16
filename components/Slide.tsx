@@ -2,17 +2,20 @@
 
 import type { SlideData } from '@/app/lib/types/slide';
 
-const W = 360;
-const H = 450;
-const NBSP = ' ';
+const BASE_W = 360;
+const NBSP = ' ';
 
 type SlideProps = {
   slide: SlideData;
   index: number;
   zoom?: number;
+  aspectRatio?: number; // height / width
 };
 
-export function Slide({ slide: s, index: i, zoom = 1 }: SlideProps) {
+export function Slide({ slide: s, index: i, zoom = 1, aspectRatio = 1.25 }: SlideProps) {
+  const W = BASE_W;
+  const H = BASE_W * aspectRatio;
+
   return (
     <div style={{ width: W * zoom, height: H * zoom }} className="relative overflow-hidden rounded-[22px]">
       <div

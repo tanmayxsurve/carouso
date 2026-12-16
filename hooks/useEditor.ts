@@ -79,7 +79,7 @@ function editorReducer(state: EditorState, action: EditorActions): EditorState {
   }
 }
 
-export function useEditor(initialSlides: SlideData[], initialPlatform: PlatformId = 'instagram_reels') {
+export function useEditor(initialSlides: SlideData[], initialPlatform: PlatformId = 'instagram_feed_portrait') {
   const [state, dispatch] = useReducer(editorReducer, {
     slides: initialSlides,
     selectedIndex: 0,

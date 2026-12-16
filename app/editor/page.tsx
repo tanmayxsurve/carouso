@@ -11,6 +11,7 @@ import { Inspector } from '@/components/editor/Inspector';
 import { BottomDock } from '@/components/editor/BottomDock';
 import { Zoom } from '@/components/editor/Zoom';
 import TemplateLibrary, { type Template } from '@/components/TemplateLibrary';
+import { PLATFORMS, type PlatformId } from '@/app/lib/types/platforms';
 import type { SlideData } from '@/app/lib/types/slide';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -19,6 +20,10 @@ export default function EditorPage() {
   const editor = useEditor(BLANK_SLIDES);
   const { state, dispatch, currentSlide, patchSlide } = editor;
   const [templateLibraryOpen, setTemplateLibraryOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  const currentPlatform = PLATFORMS[state.platformId];
+  const aspectRatio = currentPlatform.height / currentPlatform.width;
 
   const handleUseTemplate = (template: Template) => {
     // Convert template preview to actual slides
@@ -54,6 +59,10 @@ export default function EditorPage() {
     setTemplateLibraryOpen(false);
   };
 
+  const handlePlatformChange = (platformId: PlatformId) => {
+    dispatch({ type: 'SET_PLATFORM', platform: platformId });
+  };
+
   return (
     <div
       className={`${inter.className} relative h-screen overflow-hidden bg-[#f4f4f6] font-sans text-neutral-900`}
@@ -77,10 +86,17 @@ export default function EditorPage() {
         selectedIndex={state.selectedIndex}
         zoom={state.zoom}
         onSelectSlide={(index) => dispatch({ type: 'SET_SELECTED', index })}
+        aspectRatio={aspectRatio}
       />
 
       {/* Top bar */}
-      <TopBar onOpenTemplates={() => setTemplateLibraryOpen(true)} />
+      <TopBar
+        onOpenTemplates={() => setTemplateLibraryOpen(true)}
+        selectedPlatform={state.platformId}
+        onPlatformChange={handlePlatformChange}
+        dropdownOpen={dropdownOpen}
+        onDropdownToggle={setDropdownOpen}
+      />
 
       {/* Inspector */}
       <Inspector
@@ -98,6 +114,7 @@ export default function EditorPage() {
         selectedIndex={state.selectedIndex}
         onSelectSlide={(index) => dispatch({ type: 'SET_SELECTED', index })}
         onAddSlide={() => dispatch({ type: 'ADD_SLIDE', after: state.selectedIndex })}
+        aspectRatio={aspectRatio}
       />
 
       {/* Zoom */}

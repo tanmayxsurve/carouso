@@ -10,9 +10,10 @@ type BottomDockProps = {
   selectedIndex: number;
   onSelectSlide: (index: number) => void;
   onAddSlide: () => void;
+  aspectRatio: number;
 };
 
-export function BottomDock({ slides, selectedIndex: sel, onSelectSlide, onAddSlide }: BottomDockProps) {
+export function BottomDock({ slides, selectedIndex: sel, onSelectSlide, onAddSlide, aspectRatio }: BottomDockProps) {
   return (
     <div className="absolute bottom-4 left-[380px] right-4 z-10 flex justify-center">
       <div className={`${GLASS_STYLE} flex items-center gap-2 rounded-2xl p-2`}>
@@ -24,7 +25,7 @@ export function BottomDock({ slides, selectedIndex: sel, onSelectSlide, onAddSli
               i === sel ? 'bg-lime-300' : 'bg-transparent opacity-60 hover:opacity-100'
             }`}
           >
-            <Slide slide={sl} index={i} zoom={0.15} />
+            <Slide slide={sl} index={i} zoom={0.15} aspectRatio={aspectRatio} />
           </button>
         ))}
         <button
