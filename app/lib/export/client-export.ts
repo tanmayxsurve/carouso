@@ -327,40 +327,48 @@ export async function exportSlide(
   }
 
   // Draw CTA
-  if (slide.cta !== undefined) {
+  if (slide.cta !== undefined && slide.cta) {
     currentY += 16 * scale; // mt-4
 
     const ctaFontSize = 11 * scale;
-    const ctaPaddingX = 12 * scale;
-    const ctaPaddingY = 4 * scale;
-    const ctaBorderRadius = 100 * scale;
+    const ctaPaddingX = 12 * scale; // px-3
+    const ctaPaddingY = 4 * scale;  // py-1
+    const ctaBorderRadius = 9999 * scale; // rounded-full
 
     ctx.font = `700 ${ctaFontSize}px Inter, system-ui, sans-serif`;
     const ctaMetrics = ctx.measureText(slide.cta);
-    const ctaWidth = ctaMetrics.width + ctaPaddingX * 2;
+
+    // Calculate button dimensions
+    const ctaTextWidth = ctaMetrics.width;
+    const ctaBoxWidth = ctaTextWidth + ctaPaddingX * 2;
     const ctaBoxHeight = ctaFontSize + ctaPaddingY * 2;
 
-    // Draw CTA background (rounded rectangle)
+    // Draw CTA background (rounded pill button)
     ctx.fillStyle = slide.ac;
     ctx.beginPath();
+
+    // Use actual border radius (pill shape = height/2)
     const radius = Math.min(ctaBorderRadius, ctaBoxHeight / 2);
+
+    // Draw rounded rectangle
     ctx.moveTo(contentX + radius, currentY);
-    ctx.lineTo(contentX + ctaWidth - radius, currentY);
-    ctx.quadraticCurveTo(contentX + ctaWidth, currentY, contentX + ctaWidth, currentY + radius);
-    ctx.lineTo(contentX + ctaWidth, currentY + ctaBoxHeight - radius);
-    ctx.quadraticCurveTo(contentX + ctaWidth, currentY + ctaBoxHeight, contentX + ctaWidth - radius, currentY + ctaBoxHeight);
+    ctx.lineTo(contentX + ctaBoxWidth - radius, currentY);
+    ctx.arc(contentX + ctaBoxWidth - radius, currentY + radius, radius, -Math.PI / 2, 0);
+    ctx.lineTo(contentX + ctaBoxWidth, currentY + ctaBoxHeight - radius);
+    ctx.arc(contentX + ctaBoxWidth - radius, currentY + ctaBoxHeight - radius, radius, 0, Math.PI / 2);
     ctx.lineTo(contentX + radius, currentY + ctaBoxHeight);
-    ctx.quadraticCurveTo(contentX, currentY + ctaBoxHeight, contentX, currentY + ctaBoxHeight - radius);
+    ctx.arc(contentX + radius, currentY + ctaBoxHeight - radius, radius, Math.PI / 2, Math.PI);
     ctx.lineTo(contentX, currentY + radius);
-    ctx.quadraticCurveTo(contentX, currentY, contentX + radius, currentY);
+    ctx.arc(contentX + radius, currentY + radius, radius, Math.PI, (3 * Math.PI) / 2);
     ctx.closePath();
     ctx.fill();
 
-    // Draw CTA text (vertically centered)
+    // Draw CTA text (vertically centered and horizontally positioned)
     ctx.fillStyle = '#0b0b0f';
+    ctx.font = `700 ${ctaFontSize}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(slide.cta, contentX + ctaPaddingX, currentY + ctaBoxHeight / 2);
-    ctx.textBaseline = 'top';
   }
 
   // Draw slide number (absolute positioned at top-right)
