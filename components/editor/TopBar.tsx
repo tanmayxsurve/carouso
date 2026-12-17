@@ -7,6 +7,7 @@ import { PLATFORMS, type PlatformId } from '@/app/lib/types/platforms';
 
 type TopBarProps = {
   onOpenTemplates: () => void;
+  onExport: () => void;
   selectedPlatform: PlatformId;
   onPlatformChange: (platform: PlatformId) => void;
   dropdownOpen: boolean;
@@ -17,6 +18,7 @@ const PLATFORM_LIST = Object.values(PLATFORMS);
 
 export function TopBar({
   onOpenTemplates,
+  onExport,
   selectedPlatform,
   onPlatformChange,
   dropdownOpen,
@@ -108,7 +110,9 @@ export function TopBar({
           <Icon name="eye" />
           Preview
         </button>
-        <button className="flex items-center gap-2 rounded-2xl bg-lime-300 px-4 py-2.5 text-sm font-semibold text-black shadow-[0_10px_30px_-8px_rgba(163,230,53,.7)] transition hover:brightness-105">
+        <button
+          onClick={onExport}
+          className="flex items-center gap-2 rounded-2xl bg-lime-300 px-4 py-2.5 text-sm font-semibold text-black shadow-[0_10px_30px_-8px_rgba(163,230,53,.7)] transition hover:brightness-105">
           <Icon name="down" />
           Export
         </button>

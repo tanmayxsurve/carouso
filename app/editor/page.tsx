@@ -10,6 +10,7 @@ import { Inspector } from '@/components/editor/Inspector';
 import { BottomDock } from '@/components/editor/BottomDock';
 import { Zoom } from '@/components/editor/Zoom';
 import TemplateLibrary, { type Template } from '@/components/TemplateLibrary';
+import { ExportModal } from '@/components/editor/ExportModal';
 import { PLATFORMS, type PlatformId } from '@/app/lib/types/platforms';
 import { loadTemplates, convertTemplate } from '@/app/lib/templates/loader';
 import type { TemplateMetadata } from '@/app/lib/templates/universal';
@@ -20,6 +21,7 @@ export default function EditorPage() {
   const editor = useEditor(BLANK_SLIDES);
   const { state, dispatch, currentSlide, patchSlide } = editor;
   const [templateLibraryOpen, setTemplateLibraryOpen] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [templatesLoading, setTemplatesLoading] = useState(false);
@@ -115,6 +117,7 @@ export default function EditorPage() {
       {/* Top bar */}
       <TopBar
         onOpenTemplates={() => setTemplateLibraryOpen(true)}
+        onExport={() => setExportModalOpen(true)}
         selectedPlatform={state.platformId}
         onPlatformChange={handlePlatformChange}
         dropdownOpen={dropdownOpen}
@@ -153,6 +156,14 @@ export default function EditorPage() {
         templates={templates}
         onUse={handleUseTemplate}
         loading={templatesLoading}
+      />
+
+      {/* Export Modal */}
+      <ExportModal
+        open={exportModalOpen}
+        onClose={() => setExportModalOpen(false)}
+        slides={state.slides}
+        currentPlatform={state.platformId}
       />
     </div>
   );
