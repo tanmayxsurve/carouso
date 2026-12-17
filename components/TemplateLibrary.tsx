@@ -12,6 +12,7 @@
 //    the card's real width, so text never overflows at any screen size
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { SlideData } from '@/app/lib/types/slide';
 
 /* ---------- types ---------- */
 
@@ -36,6 +37,7 @@ export type Template = {
   featured?: boolean;
   thumbnailUrl?: string; // if set, shown instead of the generated preview
   preview?: TemplatePreview;
+  slides?: SlideData[]; // actual slide data for preview
 };
 
 type Props = {
@@ -64,6 +66,8 @@ const frame =
 function Thumb({ t, picked }: { t: Template; picked: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
+  const [showSlides, setShowSlides] = useState(false);
+  const [slideIndex, setSlideIndex] = useState(0);
 
   // measure the card's real width and scale the 360x450 design to fit it
   useEffect(() => {
@@ -75,6 +79,17 @@ function Thumb({ t, picked }: { t: Template; picked: boolean }) {
     return () => ro.disconnect();
   }, []);
 
+  // Auto-advance slides when hovering
+  useEffect(() => {
+    if (!showSlides || !t.slides || t.slides.length <= 1) return;
+
+    const interval = setInterval(() => {
+      setSlideIndex((i) => (i + 1) % t.slides!.length);
+    }, 1500); // Change slide every 1.5 seconds
+
+    return () => clearInterval(interval);
+  }, [showSlides, t.slides]);
+
   const state = picked
     ? 'shadow-[0_0_0_3px_#d9ff3f,0_0_0_5px_#0b0b0f] ring-0'
     : 'group-hover:shadow-[0_12px_28px_-14px_rgba(76,63,209,0.35)] group-hover:brightness-[1.02]';
@@ -84,6 +99,114 @@ function Thumb({ t, picked }: { t: Template; picked: boolean }) {
       <div ref={ref} className={`${frame} ${state}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={t.thumbnailUrl} alt={t.name} className="h-full w-full object-cover" />
+      </div>
+    );
+  }
+
+  // Show actual slides if available and hovering
+  if (showSlides && t.slides && t.slides.length > 0) {
+    const slide = t.slides[slideIndex];
+    const nextSlide = () => setSlideIndex((i) => (i + 1) % t.slides!.length);
+    const prevSlide = () => setSlideIndex((i) => (i - 1 + t.slides!.length) % t.slides!.length);
+
+    return (
+      <div
+        ref={ref}
+        className={`${frame} ${state} group relative`}
+        style={{ background: slide.bg }}
+        onMouseLeave={() => {
+          setShowSlides(false);
+          setSlideIndex(0);
+        }}
+      >
+        {/* Images layer */}
+        <div
+          className="absolute left-0 top-0 overflow-hidden"
+          style={{
+            width: DW,
+            height: DH,
+            transform: `scale(${w / DW})`,
+            opacity: w ? 1 : 0,
+            transformOrigin: 'top left',
+          }}
+        >
+          {slide.images?.map((img) => (
+            <div
+              key={img.id}
+              style={{
+                position: 'absolute',
+                left: img.x,
+                top: img.y,
+                width: img.width,
+                height: img.height,
+                borderRadius: img.borderRadius || 0,
+                overflow: 'hidden',
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={img.url}
+                alt={img.alt || ''}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: img.objectFit || 'cover',
+                }}
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Slide content */}
+        <div
+          className="absolute left-0 top-0 flex origin-top-left flex-col justify-between overflow-hidden p-8"
+          style={{
+            width: DW,
+            height: DH,
+            transform: `scale(${w / DW})`,
+            opacity: w ? 1 : 0,
+            color: slide.fg,
+            fontFamily: slide.fontFamily,
+          }}
+        >
+          <div
+            className="text-[10px] font-extrabold uppercase leading-tight tracking-[0.25em]"
+            style={{ color: slide.ac, fontFamily: SANS }}
+          >
+            {slide.tag || ' '}
+          </div>
+          <div>
+            <div className="line-clamp-6 text-[36px] font-extrabold leading-[0.98] tracking-[-0.02em]">
+              {slide.title || ' '}
+            </div>
+            {slide.body && <div className="mt-3 line-clamp-3 text-[13px] leading-snug opacity-75">{slide.body}</div>}
+            {slide.cta && (
+              <span
+                className="mt-4 inline-block rounded-full px-3 py-1 text-[11px] font-bold"
+                style={{ background: slide.ac, color: '#0b0b0f', fontFamily: SANS }}
+              >
+                {slide.cta}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Slide counter */}
+        <div className="absolute bottom-2 right-2 rounded bg-black/50 px-2 py-1 text-[10px] text-white">
+          {slideIndex + 1}/{t.slides.length}
+        </div>
+
+        {/* Progress indicator dots */}
+        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+          {t.slides.map((_, i) => (
+            <div
+              key={i}
+              className={`h-1 w-1 rounded-full transition-all ${
+                i === slideIndex ? 'bg-white w-2' : 'bg-white/50'
+              }`}
+            />
+          ))}
+        </div>
       </div>
     );
   }
@@ -100,8 +223,56 @@ function Thumb({ t, picked }: { t: Template; picked: boolean }) {
     );
   }
 
+  // Get first slide for initial preview with images
+  const firstSlide = t.slides?.[0];
+
   return (
-    <div ref={ref} className={`${frame} ${state}`} style={{ background: p.bg }}>
+    <div
+      ref={ref}
+      className={`${frame} ${state} group relative cursor-pointer transition-all`}
+      style={{ background: p.bg }}
+      onMouseEnter={() => t.slides && t.slides.length > 0 && setShowSlides(true)}
+    >
+      {/* Images layer from first slide */}
+      {firstSlide?.images && (
+        <div
+          className="absolute left-0 top-0 overflow-hidden"
+          style={{
+            width: DW,
+            height: DH,
+            transform: `scale(${w / DW})`,
+            opacity: w ? 1 : 0,
+            transformOrigin: 'top left',
+          }}
+        >
+          {firstSlide.images.map((img) => (
+            <div
+              key={img.id}
+              style={{
+                position: 'absolute',
+                left: img.x,
+                top: img.y,
+                width: img.width,
+                height: img.height,
+                borderRadius: img.borderRadius || 0,
+                overflow: 'hidden',
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={img.url}
+                alt={img.alt || ''}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: img.objectFit || 'cover',
+                }}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
       <div
         className="absolute left-0 top-0 flex origin-top-left flex-col justify-between overflow-hidden p-8"
         style={{
@@ -117,11 +288,11 @@ function Thumb({ t, picked }: { t: Template; picked: boolean }) {
           className="text-[10px] font-extrabold uppercase leading-tight tracking-[0.25em]"
           style={{ color: p.ac, fontFamily: SANS }}
         >
-          {p.tag || ' '}
+          {p.tag || ' '}
         </div>
         <div>
           <div className="line-clamp-6 text-[36px] font-extrabold leading-[0.98] tracking-[-0.02em]">
-            {p.title || ' '}
+            {p.title || ' '}
           </div>
           {p.body && <div className="mt-3 line-clamp-3 text-[13px] leading-snug opacity-75">{p.body}</div>}
           {p.cta && (
@@ -134,6 +305,13 @@ function Thumb({ t, picked }: { t: Template; picked: boolean }) {
           )}
         </div>
       </div>
+
+      {/* Hover hint */}
+      {t.slides && t.slides.length > 1 && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-opacity duration-200 group-hover:bg-black/30 group-hover:opacity-100">
+          <span className="text-xs font-semibold text-white">View slides</span>
+        </div>
+      )}
     </div>
   );
 }

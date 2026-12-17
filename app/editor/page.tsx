@@ -50,6 +50,7 @@ export default function EditorPage() {
               description: meta.description,
               thumbnailUrl: meta.thumbnailUrl,
               preview: result?.template.preview,
+              slides: result?.slides, // Include actual slide data for preview
             };
           })
         );
